@@ -24,11 +24,15 @@
     body { font-family: 'Inter', sans-serif; background: var(--black); color: var(--text); overflow-x: hidden; }
 
     /* ── FONDO ANIMADO ── */
-    #bg-canvas {
+    #bg-anim {
       position: fixed; inset: 0; z-index: 0;
       pointer-events: none;
+      background: #080808;
     }
     nav, .hero, section, footer { position: relative; z-index: 1; }
+    /* Secciones sin fondo propio para dejar ver el fondo animado */
+    .section { background: transparent !important; }
+    #precios, #horario, #resenas, #nosotros, #contacto { background: transparent !important; }
 
     /* ── NAV ── */
     nav {
@@ -342,7 +346,7 @@
 </head>
 <body>
 
-<canvas id="bg-canvas"></canvas>
+<div id="bg-anim" aria-hidden="true"></div>
 
 <!-- NAV -->
 <nav id="navbar">
@@ -724,81 +728,42 @@
       window.scrollY > 60 ? 'rgba(8,8,8,0.97)' : 'rgba(8,8,8,0.88)';
   }, { passive: true });
 
-  // ── CANVAS FONDO SCROLL-REACTIVO ──
+  // ── FONDO ANIMADO CON SCROLL ──
   (function() {
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-    let W, H, orbs, currentScroll = 0, targetScroll = 0, totalH = 0;
+    const el = document.getElementById('bg-anim');
+    let scrollT = 0, scrollC = 0, t = 0;
 
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      totalH = document.body.scrollHeight || H * 4;
+    window.addEventListener('scroll', () => { scrollT = window.scrollY; }, { passive: true });
+
+    function tick() {
+      t += 0.007;
+      scrollC += (scrollT - scrollC) * 0.07;
+
+      const h = Math.max(1, document.body.scrollHeight - window.innerHeight);
+      const p = scrollC / h; // 0 = top, 1 = bottom
+
+      // Posiciones de los orbes: se mueven con scroll + oscilan con el tiempo
+      const ax = 15 + p * 55 + Math.sin(t)        * 10;
+      const ay = 15 + p * 75 + Math.cos(t * 0.7)  * 8;
+      const bx = 80 - p * 45 + Math.cos(t * 0.9)  * 12;
+      const by = 70 - p * 40 + Math.sin(t * 0.8)  * 10;
+      const cx = 50 + Math.sin(t * 1.1)            * 22;
+      const cy = 40 + p * 50 + Math.cos(t * 0.6)  * 14;
+      const dx = 30 - p * 10 + Math.cos(t * 0.75) * 16;
+      const dy = 80 - p * 35 + Math.sin(t * 1.2)  * 11;
+
+      el.style.background = `
+        radial-gradient(ellipse 750px 580px at ${ax}% ${ay}%, rgba(201,130,15,0.55) 0%, transparent 65%),
+        radial-gradient(ellipse 620px 520px at ${bx}% ${by}%, rgba(155,25,5,0.5)   0%, transparent 60%),
+        radial-gradient(ellipse 800px 640px at ${cx}% ${cy}%, rgba(210,150,28,0.45) 0%, transparent 65%),
+        radial-gradient(ellipse 540px 440px at ${dx}% ${dy}%, rgba(120,15,5,0.4)   0%, transparent 55%),
+        #080808
+      `;
+
+      requestAnimationFrame(tick);
     }
 
-    const palette = [
-      { c: '201,140,30',  op: 0.32 },
-      { c: '180,35,10',   op: 0.26 },
-      { c: '220,170,50',  op: 0.30 },
-      { c: '160,30,5',    op: 0.22 },
-      { c: '201,168,76',  op: 0.28 },
-      { c: '100,20,5',    op: 0.20 },
-      { c: '230,160,40',  op: 0.28 },
-      { c: '140,40,10',   op: 0.22 },
-      { c: '201,168,76',  op: 0.25 },
-      { c: '180,50,15',   op: 0.20 },
-    ];
-
-    function makeOrbs() {
-      totalH = document.body.scrollHeight || H * 4;
-      orbs = palette.map((col, i) => ({
-        x:     Math.random() * W,
-        pageY: (totalH / palette.length) * i + Math.random() * (totalH / palette.length),
-        r:     300 + Math.random() * 400,
-        color: col.c,
-        op:    col.op,
-        vx:    (Math.random() - 0.5) * 0.45,
-        vy:    (Math.random() - 0.5) * 0.3,
-      }));
-    }
-
-    window.addEventListener('scroll', () => {
-      targetScroll = window.scrollY;
-    }, { passive: true });
-
-    function draw() {
-      currentScroll += (targetScroll - currentScroll) * 0.06;
-      ctx.clearRect(0, 0, W, H);
-
-      orbs.forEach(o => {
-        o.x     += o.vx;
-        o.pageY += o.vy;
-        if (o.x < -o.r) o.x = W + o.r;
-        if (o.x > W + o.r) o.x = -o.r;
-        if (o.pageY < -o.r) o.pageY = totalH + o.r;
-        if (o.pageY > totalH + o.r) o.pageY = -o.r;
-
-        const sy = o.pageY - currentScroll;
-        if (sy > -o.r * 1.2 && sy < H + o.r * 1.2) {
-          const grad = ctx.createRadialGradient(o.x, sy, 0, o.x, sy, o.r);
-          grad.addColorStop(0,    `rgba(${o.color},${o.op})`);
-          grad.addColorStop(0.45, `rgba(${o.color},${(o.op * 0.3).toFixed(3)})`);
-          grad.addColorStop(1,    `rgba(${o.color},0)`);
-          ctx.beginPath();
-          ctx.arc(o.x, sy, o.r, 0, Math.PI * 2);
-          ctx.fillStyle = grad;
-          ctx.fill();
-        }
-      });
-
-      requestAnimationFrame(draw);
-    }
-
-    resize();
-    window.addEventListener('load', () => { makeOrbs(); });
-    setTimeout(makeOrbs, 100);
-    draw();
-    window.addEventListener('resize', () => { resize(); makeOrbs(); }, { passive: true });
+    tick();
   })();
 </script>
 </body>
