@@ -321,6 +321,7 @@
       .hero-desc { font-size: 0.95rem; }
       .hero-btns { flex-direction: column; align-items: center; }
       .btn-primary, .btn-outline { width: 100%; max-width: 280px; text-align: center; }
+      footer { flex-direction: column; text-align: center; gap: 0.5rem; }
     }
     @media (max-width: 600px) {
       .price-grid { grid-template-columns: 1fr; }
@@ -336,9 +337,6 @@
       .hero-label { font-size: 0.62rem; letter-spacing: 0.2em; }
       .hero h1 { font-size: 2rem; }
       .price-amount { font-size: 2.5rem; }
-    }
-    @media (max-width: 900px) {
-      footer { flex-direction: column; text-align: center; gap: 0.5rem; }
     }
   </style>
 </head>
@@ -738,7 +736,6 @@
       totalH = document.body.scrollHeight || H * 4;
     }
 
-    // Orbes distribuidos a lo largo de toda la página
     const palette = [
       { c: '201,140,30',  op: 0.32 },
       { c: '180,35,10',   op: 0.26 },
@@ -770,27 +767,18 @@
     }, { passive: true });
 
     function draw() {
-      // Suavizar scroll para que el fondo siga el scroll con inercia
       currentScroll += (targetScroll - currentScroll) * 0.06;
-
       ctx.clearRect(0, 0, W, H);
 
       orbs.forEach(o => {
-        // Deriva autónoma lenta
         o.x     += o.vx;
         o.pageY += o.vy;
-
-        // Wrap en X
         if (o.x < -o.r) o.x = W + o.r;
         if (o.x > W + o.r) o.x = -o.r;
-        // Wrap en Y de página
         if (o.pageY < -o.r) o.pageY = totalH + o.r;
         if (o.pageY > totalH + o.r) o.pageY = -o.r;
 
-        // Posición en pantalla = posición en página - scroll actual
         const sy = o.pageY - currentScroll;
-
-        // Solo pintar si está cerca del viewport
         if (sy > -o.r * 1.2 && sy < H + o.r * 1.2) {
           const grad = ctx.createRadialGradient(o.x, sy, 0, o.x, sy, o.r);
           grad.addColorStop(0,    `rgba(${o.color},${o.op})`);
@@ -807,9 +795,8 @@
     }
 
     resize();
-    // Esperar a que el DOM esté listo para medir la altura total
     window.addEventListener('load', () => { makeOrbs(); });
-    setTimeout(makeOrbs, 100); // fallback
+    setTimeout(makeOrbs, 100);
     draw();
     window.addEventListener('resize', () => { resize(); makeOrbs(); }, { passive: true });
   })();
