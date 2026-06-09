@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta – Sushinikkei Madrid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #dfc06a;
+      --black: #080808;
+      --dark: #111;
+      --card: #1a1a1a;
+      --border: #262626;
+      --text: #e8e8e8;
+      --muted: #888;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--black); color: var(--text); overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 5%;
+      background: rgba(8,8,8,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: var(--gold); text-decoration: none; letter-spacing: 0.04em; }
+    .nav-logo span { color: var(--text); }
+    nav ul { list-style: none; display: flex; align-items: center; gap: 2rem; }
+    nav ul a { text-decoration: none; color: var(--muted); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+    nav ul a:hover, nav ul a.active { color: var(--gold); }
+    .nav-cta { background: var(--gold) !important; color: var(--black) !important; padding: 0.55rem 1.3rem; border-radius: 2px; font-weight: 600 !important; }
+    .nav-cta:hover { background: var(--gold-light) !important; }
+    .nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .nav-burger span { display: block; width: 24px; height: 2px; background: var(--text); border-radius: 2px; }
+
+    /* HEADER */
+    .carta-header {
+      margin-top: 64px;
+      padding: 5rem 5% 3rem;
+      background: linear-gradient(180deg, var(--dark) 0%, var(--black) 100%);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .carta-header .label { font-size: 0.72rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; font-weight: 500; margin-bottom: 0.8rem; }
+    .carta-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 700; margin-bottom: 0.8rem; }
+    .carta-header p { color: var(--muted); font-size: 1rem; max-width: 540px; margin: 0 auto; line-height: 1.7; }
+    .carta-bar { width: 48px; height: 2px; background: var(--gold); margin: 1.2rem auto 0; }
+
+    /* SECTION TITLES */
+    .menu-section { padding: 4rem 5%; max-width: 1280px; margin: 0 auto; }
+    .menu-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 700; margin-bottom: 0.5rem;
+    }
+    .menu-section-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .menu-section-bar { width: 40px; height: 2px; background: var(--gold); margin-bottom: 2.5rem; }
+
+    /* ── GRID 3 POR FILA ── */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+    .menu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .menu-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); }
+    .menu-card-img {
+      width: 100%; aspect-ratio: 4/3;
+      background: #1e1e1e;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--muted); gap: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .menu-card-img img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .menu-card-img .img-placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+    .menu-card-img svg { opacity: 0.25; }
+    .menu-card-img .img-placeholder span { font-size: 0.72rem; opacity: 0.45; }
+    .menu-card-body { padding: 1.2rem 1.3rem; }
+    .menu-card-body h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .menu-card-body p { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+    .menu-card-tag {
+      display: inline-block; margin-top: 0.7rem;
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.2rem 0.7rem; border-radius: 20px;
+      background: rgba(201,168,76,0.12); color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.25);
+    }
+
+    /* ── ESPECIALES ALTERNADOS ── */
+    .especial-divider {
+      padding: 2rem 5% 0; max-width: 1280px; margin: 0 auto;
+      border-top: 1px solid var(--border);
+    }
+    .especiales-list { display: flex; flex-direction: column; gap: 0; }
+
+    .especial {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 400px; border-bottom: 1px solid var(--border);
+    }
+    .especial.reverse { }
+
+    .especial-img {
+      background: #1c1c1c;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; color: var(--muted); gap: 0.8rem;
+      position: relative; overflow: hidden;
+      min-height: 380px;
+    }
+    .especial-img img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .especial-img .img-placeholder { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; text-align: center; padding: 2rem; }
+    .especial-img svg { opacity: 0.2; }
+    .especial-img .img-placeholder span { font-size: 0.75rem; opacity: 0.45; }
+
+    .especial-content {
+      padding: 4rem 5%;
+      display: flex; flex-direction: column; justify-content: center;
+      background: var(--dark);
+    }
+    .especial-badge {
+      font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--gold); font-weight: 600; margin-bottom: 1rem;
+    }
+    .especial-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 700; line-height: 1.15; margin-bottom: 1.2rem;
+    }
+    .especial-content p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; max-width: 480px; }
+    .especial-content .especial-tags { margin-top: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .especial-content .tag {
+      font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.25rem 0.8rem; border-radius: 20px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+
+    /* orden izq-der y der-izq */
+    .especial.reverse .especial-img { order: 2; }
+    .especial.reverse .especial-content { order: 1; }
+
+    /* NOTA CINTA */
+    .cinta-note {
+      text-align: center; padding: 3rem 5% 5rem;
+      max-width: 600px; margin: 0 auto;
+    }
+    .cinta-note p { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+    .cinta-note strong { color: var(--text); }
+    .cinta-note a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(201,168,76,0.4); }
+
+    /* ANIMATIONS */
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up.delay-1 { transition-delay: 0.08s; }
+    .fade-up.delay-2 { transition-delay: 0.16s; }
+    .fade-up.delay-3 { transition-delay: 0.24s; }
+    .fade-up.delay-4 { transition-delay: 0.32s; }
+    .fade-up.delay-5 { transition-delay: 0.40s; }
+    .fade-up.delay-6 { transition-delay: 0.48s; }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark); border-top: 1px solid var(--border);
+      padding: 2rem 5%; display: flex;
+      justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; gap: 1rem;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .especial { grid-template-columns: 1fr; min-height: auto; }
+      .especial.reverse .especial-img { order: 0; }
+      .especial.reverse .especial-content { order: 0; }
+      .especial-img { min-height: 240px; }
+      nav ul { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: rgba(8,8,8,0.97); padding: 2rem; gap: 1.5rem; border-bottom: 1px solid var(--border); }
+      nav ul.open { display: flex; }
+      .nav-burger { display: flex; }
+    }
+    @media (max-width: 540px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">Sushi<span>nikkei</span></a>
+  <ul id="nav-menu">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="index.html#precios">Precios</a></li>
+    <li><a href="index.html#resenas">Reseñas</a></li>
+    <li><a href="index.html#horario">Horario</a></li>
+    <li><a href="index.html#contacto">Contacto</a></li>
+    <li><a href="carta.html" class="nav-cta active">Carta</a></li>
+  </ul>
+  <div class="nav-burger" id="burger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HEADER -->
+<div class="carta-header">
+  <p class="label">Running Sushi · San Blas · Madrid</p>
+  <h1>Nuestra Carta</h1>
+  <p>Esto es lo que puede llegarte a través de la cinta transportadora. ¡Coge lo que te apetezca!</p>
+  <div class="carta-bar"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECCIÓN: NIGIRIS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="menu-section fade-up">
+  <h2 class="menu-section-title">Nigiris</h2>
+  <p class="menu-section-sub">Arroz de sushi aderezado con vinagre, coronado con el mejor género</p>
+  <div class="menu-section-bar"></div>
+  <div class="menu-grid">
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Salmón</h3>
+        <p>Lámina de salmón noruego de primera sobre cama de arroz japonés. Fresco, suave y sabroso.</p>
+        <span class="menu-card-tag">Fresco</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Atún</h3>
+        <p>Corte fino de atún rojo sobre arroz. Un clásico irrenunciable del sushi tradicional.</p>
+        <span class="menu-card-tag">Clásico</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Langostino</h3>
+        <p>Langostino cocido, suave y jugoso, sobre arroz japonés. Textura y sabor inconfundibles.</p>
+        <span class="menu-card-tag">Clásico</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Anguila</h3>
+        <p>Anguila glaseada con salsa teriyaki dulce sobre arroz. Sabor intenso y caramelizado.</p>
+        <span class="menu-card-tag">Favorito</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Pez Mantequilla</h3>
+        <p>Delicado y con textura suave. Se deshace en el paladar con una elegancia inigualable.</p>
+        <span class="menu-card-tag">Delicado</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Nigiri de Vieira</h3>
+        <p>Vieira marinada con un toque cítrico, coronada sobre arroz aderezado con vinagre de arroz.</p>
+        <span class="menu-card-tag">Premium</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECCIÓN: MAKIS Y ROLLS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="menu-section fade-up" style="padding-top:2rem">
+  <h2 class="menu-section-title">Makis y Rolls</h2>
+  <p class="menu-section-sub">Rollos de arroz con alga nori en diferentes versiones</p>
+  <div class="menu-section-bar"></div>
+  <div class="menu-grid">
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Maki de Salmón</h3>
+        <p>Rollo de salmón fresco envuelto en arroz y alga nori. El maki más querido de la cinta.</p>
+        <span class="menu-card-tag">Clásico</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Maki de Atún</h3>
+        <p>Atún rojo en el interior, alga nori crujiente por fuera y arroz perfectamente aderezado.</p>
+        <span class="menu-card-tag">Clásico</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>California Roll</h3>
+        <p>Surimi, aguacate cremoso y pepino fresco. Cubierto de huevas de tobiko naranja. Indispensable.</p>
+        <span class="menu-card-tag">Favorito</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Philadelphia Roll</h3>
+        <p>Salmón fresco, queso Philadelphia y aguacate maduro. Cremoso, suave y muy sabroso.</p>
+        <span class="menu-card-tag">Muy pedido</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Tempura Roll</h3>
+        <p>Gambas en tempura dentro del rollo, con aguacate. Crujiente por dentro, suave por fuera.</p>
+        <span class="menu-card-tag">Crujiente</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Maki Aguacate</h3>
+        <p>Aguacate maduro envuelto en arroz y nori. Ideal para quienes prefieren una opción vegetal.</p>
+        <span class="menu-card-tag">Vegetal</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- SECCIÓN: COCINA CALIENTE -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="menu-section fade-up" style="padding-top:2rem">
+  <h2 class="menu-section-title">Cocina Caliente</h2>
+  <p class="menu-section-sub">Platos calientes que llegan por tren directamente a tu mesa</p>
+  <div class="menu-section-bar"></div>
+  <div class="menu-grid">
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Gyoza de Cerdo</h3>
+        <p>Empanadillas japonesas de cerdo y verduras, marcadas a la plancha. Crujientes y jugosas.</p>
+        <span class="menu-card-tag">Caliente</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Tempura de Gambas</h3>
+        <p>Gambas rebozadas en tempura ligera y crujiente. Servidas con salsa tentsuyu para mojar.</p>
+        <span class="menu-card-tag">Crujiente</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Edamame</h3>
+        <p>Vainas de soja al vapor con sal marina gruesa. El aperitivo japonés por excelencia.</p>
+        <span class="menu-card-tag">Vegetal</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-1">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Takoyaki</h3>
+        <p>Bolitas de masa rellenas de pulpo troceado, cebolleta y jengibre. Napadas con salsa okonomiyaki.</p>
+        <span class="menu-card-tag">Caliente</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-2">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Rollito de Primavera</h3>
+        <p>Rollo crujiente relleno de verduras y setas shiitake. Ligero y aromático.</p>
+        <span class="menu-card-tag">Crujiente</span>
+      </div>
+    </div>
+
+    <div class="menu-card fade-up delay-3">
+      <div class="menu-card-img">
+        <div class="img-placeholder">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Pon tu foto en assets/</span>
+        </div>
+      </div>
+      <div class="menu-card-body">
+        <h3>Dumpling de Cerdo</h3>
+        <p>Empanadillas al vapor rellenas de cerdo picado y col china. Tiernas y muy sabrosas.</p>
+        <span class="menu-card-tag">Al vapor</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- ESPECIALES: ALTERNADOS -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="especial-divider fade-up">
+  <h2 class="menu-section-title" style="margin-bottom:0.5rem">Creaciones Especiales</h2>
+  <p class="menu-section-sub">Nuestras elaboraciones más sorprendentes</p>
+  <div class="menu-section-bar"></div>
+</div>
+
+<div class="especiales-list">
+
+  <!-- ESPECIAL 1: imagen izquierda, texto derecha -->
+  <div class="especial fade-up">
+    <div class="especial-img">
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Añade la foto en assets/<br>dragon-roll.jpg</span>
+      </div>
+    </div>
+    <div class="especial-content">
+      <p class="especial-badge">⭐ Especialidad de la casa</p>
+      <h2>Dragon Roll</h2>
+      <p>Un rollo espectacular en presentación y sabor. Cubierto de láminas de aguacate que imitan las escamas de un dragón, relleno de salmón picante y coronado con huevas de tobiko naranja y un hilo de salsa sriracha. El más fotográfico de la cinta.</p>
+      <div class="especial-tags">
+        <span class="tag">Picante</span>
+        <span class="tag">Aguacate</span>
+        <span class="tag">Tobiko</span>
+        <span class="tag">Instagrammable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPECIAL 2: texto izquierda, imagen derecha -->
+  <div class="especial reverse fade-up">
+    <div class="especial-content">
+      <p class="especial-badge">🔥 Muy pedido</p>
+      <h2>Tataki de Salmón</h2>
+      <p>Salmón ligeramente marcado a la plancha por el exterior, conservando el interior crudo y sedoso. Servido en láminas finas sobre una base de ensalada de algas, con semillas de sésamo tostado y salsa ponzu cítrica. Elegante y lleno de matices.</p>
+      <div class="especial-tags">
+        <span class="tag">Marcado</span>
+        <span class="tag">Sésamo</span>
+        <span class="tag">Ponzu</span>
+      </div>
+    </div>
+    <div class="especial-img">
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Añade la foto en assets/<br>tataki.jpg</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPECIAL 3: imagen izquierda, texto derecha -->
+  <div class="especial fade-up">
+    <div class="especial-img">
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Añade la foto en assets/<br>spider-roll.jpg</span>
+      </div>
+    </div>
+    <div class="especial-content">
+      <p class="especial-badge">🦀 Sorpresa</p>
+      <h2>Spider Roll</h2>
+      <p>Rollo de cangrejo de concha blanda en tempura, aguacate, pepino y huevas de masago negro. Las patas del cangrejo asoman por los extremos del rollo dándole ese aspecto de araña que lo hace único. Crujiente, cremoso y sorprendente a partes iguales.</p>
+      <div class="especial-tags">
+        <span class="tag">Cangrejo</span>
+        <span class="tag">Tempura</span>
+        <span class="tag">Masago</span>
+        <span class="tag">Crujiente</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESPECIAL 4: texto izquierda, imagen derecha -->
+  <div class="especial reverse fade-up">
+    <div class="especial-content">
+      <p class="especial-badge">🍣 Lo mejor del mar</p>
+      <h2>Sashimi Premium</h2>
+      <p>Selección de cortes finos sin arroz: salmón noruego, atún rojo y pez mantequilla. Servidos sobre hielo con jengibre encurtido, wasabi fresco y salsa de soja premium. La forma más pura de disfrutar el sabor del mar sin más distracciones.</p>
+      <div class="especial-tags">
+        <span class="tag">Sin arroz</span>
+        <span class="tag">Salmón</span>
+        <span class="tag">Atún</span>
+        <span class="tag">Premium</span>
+      </div>
+    </div>
+    <div class="especial-img">
+      <div class="img-placeholder">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Añade la foto en assets/<br>sashimi.jpg</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- NOTA FINAL -->
+<div class="cinta-note fade-up">
+  <p>Esta carta muestra una selección de lo que puede circular por nuestra cinta. <strong>La disponibilidad varía</strong> según el momento del servicio. Si no ves algo que quieras, pídeselo a nuestros camareros y lo preparamos.</p>
+  <p style="margin-top:1rem">
+    <a href="index.html#contacto">¿Dudas? Llámanos al 911 476 602</a>
+  </p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 Sushinikkei · Todos los derechos reservados</div>
+  <div>
+    <a href="https://instagram.com/sushinikkei_madrid" target="_blank" rel="noopener">Instagram</a>
+    &nbsp;·&nbsp;
+    <a href="index.html">Inicio</a>
+    &nbsp;·&nbsp;
+    <a href="tel:911476602">911 476 602</a>
+  </div>
+</footer>
+
+<script>
+  const burger = document.getElementById('burger');
+  const menu = document.getElementById('nav-menu');
+  burger.addEventListener('click', () => menu.classList.toggle('open'));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
